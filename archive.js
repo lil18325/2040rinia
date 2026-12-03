@@ -465,37 +465,86 @@ window.addEventListener("DOMContentLoaded", () => {
         requestAnimationFrame(frame);
     }
 
-    // エンディング動画（ED.mp4）再生モーダル
-    function openEndingVideo() {
-        if (document.querySelector(".ed-video-overlay")) return;
+// アンケート誘導ポップアップ
+function showSurveyOverlay() {
+    if (document.querySelector(".survey-overlay")) return;
 
-        const videoOverlay = document.createElement("div");
-        videoOverlay.className = "ed-video-overlay";
-        videoOverlay.innerHTML = `
-            <div class="ed-video-wrapper">
-                <video id="edVideoPlayer" src="ED.mp4" controls playsinline preload="auto"></video>
+    const surveyOverlay = document.createElement("div");
+    surveyOverlay.className = "complete-overlay survey-overlay";
+    surveyOverlay.innerHTML = `
+        <div class="complete-card">
+            <div class="complete-seal">
+                <span class="seal-main">THANK YOU</span>
+                <span class="seal-sub">★</span>
             </div>
-            <button type="button" class="ed-video-close-btn">コレクションに戻る</button>
-        `;
-        document.body.appendChild(videoOverlay);
+            <h3>探索お疲れさまでした！</h3>
+            <div class="complete-area">アンケートのお願い</div>
+            <p class="complete-desc">
+                2040橋本未来探査にご参加いただき<br>
+                ありがとうございました。<br>
+                ぜひご感想をお聞かせください！
+            </p>
+            <a href="https://forms.gle/au62WYTnLDv4CS7J6" target="_blank" rel="noopener" class="complete-btn" style="text-decoration: none; margin-bottom: 10px;">
+                アンケートに回答する ↗
+            </a>
+            <button type="button" class="btn-outline survey-close-btn" style="padding: 10px 16px; font-size: 13px; font-weight: bold; cursor: pointer;">
+                コレクションに戻る
+            </button>
+        </div>
+    `;
+    document.body.appendChild(surveyOverlay);
 
-        const video = videoOverlay.querySelector("#edVideoPlayer");
+    surveyOverlay.querySelector(".survey-close-btn").addEventListener("click", () => {
+        surveyOverlay.classList.remove("show");
+        setTimeout(() => surveyOverlay.remove(), 400);
+    });
 
-        function closeVideo() {
-            video.pause();
-            videoOverlay.classList.remove("show");
-            setTimeout(() => videoOverlay.remove(), 400);
-        }
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => surveyOverlay.classList.add("show"));
+    });
+}
 
-        videoOverlay.querySelector(".ed-video-close-btn").addEventListener("click", closeVideo);
+// エンディング動画（ED.mp4）再生モーダル
+function openEndingVideo() {
+    if (document.querySelector(".ed-video-overlay")) return;
 
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                videoOverlay.classList.add("show");
-                video.play().catch(() => {});
-            });
-        });
+    const videoOverlay = document.createElement("div");
+    videoOverlay.className = "ed-video-overlay";
+    videoOverlay.innerHTML = `
+        <div class="ed-video-wrapper">
+            <video id="edVideoPlayer" src="ED.mp4" controls playsinline preload="auto"></video>
+        </div>
+        <button type="button" class="ed-video-close-btn">次へ（アンケートへ）</button>
+    `;
+    document.body.appendChild(videoOverlay);
+
+    const video = videoOverlay.querySelector("#edVideoPlayer");
+    let isClosed = false;
+
+    function closeVideoAndShowSurvey() {
+        if (isClosed) return;
+        isClosed = true;
+        video.pause();
+        videoOverlay.classList.remove("show");
+        setTimeout(() => {
+            videoOverlay.remove();
+            showSurveyOverlay();
+        }, 400);
     }
+
+    // 動画の再生が最後まで終わったら自動で閉じてアンケートを表示
+    video.addEventListener("ended", closeVideoAndShowSurvey);
+
+    // 下のボタンを押して閉じた場合もアンケートを表示
+    videoOverlay.querySelector(".ed-video-close-btn").addEventListener("click", closeVideoAndShowSurvey);
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            videoOverlay.classList.add("show");
+            video.play().catch(() => {});
+        });
+    });
+}
 
     function showCompleteOverlay() {
         if (document.querySelector(".complete-overlay")) return;
